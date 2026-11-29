@@ -1,16 +1,16 @@
-# İndirX 0.2.26 — Windows masaüstü projesi
+# İndirX 0.2.27 — Windows masaüstü projesi
 
-**[Setup.exe indir](https://github.com/sametyamanxx/indirx/releases/download/windows-v0.2.26/IndirX-0.2.26-Windows-x64-Setup.exe)** · [Portable.exe](https://github.com/sametyamanxx/indirx/releases/download/windows-v0.2.26/IndirX-0.2.26-Windows-x64-Portable.exe) · [Sürüm kaynak kodunu indir](https://github.com/sametyamanxx/indirx/archive/refs/tags/windows-v0.2.26.zip)
+**[Setup.exe indir](https://github.com/sametyamanxx/indirx/releases/download/windows-v0.2.27/IndirX-0.2.27-Windows-x64-Setup.exe)** · [Portable.exe](https://github.com/sametyamanxx/indirx/releases/download/windows-v0.2.27/IndirX-0.2.27-Windows-x64-Portable.exe) · [Sürüm kaynak kodunu indir](https://github.com/sametyamanxx/indirx/archive/refs/tags/windows-v0.2.27.zip)
 
 Windows 10 **22H2 (19045)** / Windows 11, **x64** için bağımsız WPF masaüstü uygulaması. Android APK'sını veya emülatör kullanmaz. .NET 10 çalışma ortamı, yt-dlp, FFmpeg/ffprobe ve YouTube için Deno kurulumun içinde gelir; ayrıca Python, Java veya .NET kurmak gerekmez.
 
 ## Özellikler
 
-- Windows’ta 760 × 610 boyutunda açılır. Bağlantı, indirme tercihleri, sonuçlar ve İndir düğmesi alt alta görünür. Pencere sabit boyuttadır ve başlık çubuğunda Küçült ile Kapat düğmeleri bulunur. Uzun listeler sonuç panelinde kaydırılır.
+- Windows’ta 760 × 660 boyutunda açılır. Bağlantı, indirme tercihleri, sonuçlar ve İndir düğmesi alt alta görünür. Pencere sabit boyuttadır ve başlık çubuğunda Küçült ile Kapat düğmeleri bulunur. Uzun listeler sonuç panelinde kaydırılır.
 - EXE/Setup, Başlat menüsü/masaüstü kısayolları ve pencere/görev çubuğu simgesi aynı Android logosunu kullanır. Koyu başlık çubuğunda Küçült ve Kapat düğmeleri bulunur.
 - İndirme ve dönüştürme sırasında devre dışı kalan içerik listesi de koyu temada kalır; Windows'un beyaz devre dışı kontrol arka planı kullanılmaz. Liste ve kaydırma çubukları koyu stiller kullanır. İşlem ilerlemesi, iptal ve ilk yerleşim korunur.
 
-- Ana ekranda yalnızca **YouTube · Instagram**. TikTok ve diğer siteler hem bağlantı kabulünde hem yt-dlp çözücü seçiminde kapalıdır.
+- Uygulama **YouTube** ve **Instagram** bağlantılarını destekler. TikTok ve diğer siteler hem bağlantı kabulünde hem yt-dlp çözücü seçiminde kapalıdır.
 - Video veya çalma listesi bulma; tek içerik doğrudan, listeler tek tek veya topluca seçilerek indirilir. İlk sürümde liste başına en fazla 500 içerik aranır.
 - Bağlantı kartındaki **İçerikleri bul** yalnızca arama yapar; indirme başlatmaz veya ad değiştirmez. Ayrı **İndir** sayfadan kaldırılmaz; geçerli içerik/seçim yokken ve işlem sürerken devre dışıdır. Ekrana yapışmaz; diğer içeriklerle birlikte kayar. Tercihler panelinde indirme düğmesi yoktur; ses/video, biçim ve klasör seçenekleri korunur. Bağlantı değişirse sonuçlar temizlenir, İndir devre dışı olur. Yeni bağlantı için eski sonuç veya bekleyen kaydırma uygulanmaz.
 - Video: MP4, MKV, WEBM, MOV, AVI, FLV. Ses: MP3, M4A, FLAC, OPUS, OGG, WAV, AAC, ALAC. Kalite kaynakla sınırlıdır; dönüşüm kaliteyi artırmaz.
@@ -23,7 +23,7 @@ Windows 10 **22H2 (19045)** / Windows 11, **x64** için bağımsız WPF masaüst
 
 ## Kurulum ve kaldırma
 
-GitHub Releases içindeki **IndirX-0.2.26-Windows-x64-Setup.exe** dosyasını çalıştır. Kullanıcı başına `%LOCALAPPDATA%\Programs\IndirX` konumuna kurulur; yönetici izni gerektirmez. Önceki Windows sürümüyle aynı kurulum kimliği kullanılır; aynı konuma kurarak güncellenebilir. Başlat menüsü ve isteğe bağlı masaüstü kısayolu eklenir. Windows Ayarlar → Yüklü uygulamalar üzerinden kaldırılır. Kaldırma medya dosyalarını silmez. Tercihler de güncelleme için korunur. Windows, önceden sabitlenmiş eski kısayolun simgesini önbellekten gösterirse kısayolu kaldırıp tekrar sabitlemek gerekebilir.
+GitHub Releases içindeki **IndirX-0.2.27-Windows-x64-Setup.exe** dosyasını çalıştır. Kullanıcı başına `%LOCALAPPDATA%\Programs\IndirX` konumuna kurulur; yönetici izni gerektirmez. Önceki Windows sürümüyle aynı kurulum kimliği kullanılır; aynı konuma kurarak güncellenebilir. Başlat menüsü ve isteğe bağlı masaüstü kısayolu eklenir. Windows Ayarlar → Yüklü uygulamalar üzerinden kaldırılır. Kaldırma medya dosyalarını silmez. Tercihler de güncelleme için korunur. Windows, önceden sabitlenmiş eski kısayolun simgesini önbellekten gösterirse kısayolu kaldırıp tekrar sabitlemek gerekebilir.
 
 Setup ve uygulama **Authenticode imzalı değildir**. Windows SmartScreen bilinmeyen yayıncı uyarısı gösterebilir. Yalnızca kendi güvenilir GitHub yayınının dosyasını kullan; sağlanan `.sha256` ile hash karşılaştır. Antivirüsü kapatmak gerekmez. 32 bit Windows ve yerel ARM64 paketi sunulmaz.
 

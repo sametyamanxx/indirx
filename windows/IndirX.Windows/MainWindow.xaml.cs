@@ -43,7 +43,6 @@ public partial class MainWindow : Window
         settings = store.Load();
         InitializeComponent();
         ResultsList.ItemsSource = items;
-        PlatformLabel.Text = PlatformPolicy.DisplayName;
         VersionText.Text = $"İNDİRX {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
         AudioMode.IsChecked = settings.AudioMode;
         VideoMode.IsChecked = !settings.AudioMode;
@@ -76,7 +75,14 @@ public partial class MainWindow : Window
         var format = Position(FormatBox);
         var folder = Position(FolderText);
         var chooseFolder = Position(ChooseFolderButton);
-        return Math.Abs(format.X + FormatBox.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
+        var logo = Position(BrandLogo);
+        var title = Position(BrandTitle);
+        return BrandLogo.ActualWidth >= 64 &&
+            Math.Abs(logo.X + BrandLogo.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
+            Math.Abs(title.X + BrandTitle.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
+            title.Y >= logo.Y + BrandLogo.ActualHeight &&
+            FolderText.FontSize == PreferencesHeading.FontSize &&
+            Math.Abs(format.X + FormatBox.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
             Math.Abs(chooseFolder.X + ChooseFolderButton.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
             folder.Y + 1 >= format.Y + FormatBox.ActualHeight &&
             chooseFolder.Y + 1 >= folder.Y + FolderText.ActualHeight &&
@@ -168,14 +174,14 @@ public partial class MainWindow : Window
 
     public object Diagnostics(string? detectedPreview = null, string? downloadingPreview = null) => new
     {
-        Title, Platforms = PlatformLabel.Text, ItemCount = items.Count, HistoryCount = history.Count,
+        Title, ItemCount = items.Count, HistoryCount = history.Count,
         ToolsPresent = new[] { "yt-dlp.exe", "ffmpeg.exe", "ffprobe.exe", "deno.exe" }.All(file => File.Exists(Path.Combine(tools, file))),
         Background = Background.ToString(), Format = (FormatBox.SelectedItem as MediaFormat)?.Name,
         DownloadEnabled = DownloadButton.IsEnabled,
         ContentActionFlowCorrect = ContentActionFlowMatches(),
         WindowIconPresent = Icon != null, BrandLogoPresent = BrandLogo.Source != null,
         LayoutCorrect = WindowState == WindowState.Normal && ResizeMode == ResizeMode.CanMinimize &&
-            Width == 760 && Height == 610 && CaptionPanel.Children.Count == 2 && CloseWindowButton.IsVisible && MinimizeWindowButton.IsVisible && LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
+            Width == 760 && Height == 660 && CaptionPanel.Children.Count == 2 && CloseWindowButton.IsVisible && MinimizeWindowButton.IsVisible && LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
         ResultsFlowCorrect = ResultsStayInFlow(detectedPreview),
         UpdateControlsRemoved = !HasRemovedText(this),
         ResultsLayoutDetail = resultsLayoutDetail,
