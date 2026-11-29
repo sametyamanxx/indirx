@@ -37,8 +37,25 @@ if ($Installer) {
     & (Join-Path $PSScriptRoot 'check-branding.ps1') -PublishDir $publish -Setup $setup
     & (Join-Path $PSScriptRoot 'test-installer.ps1') -Setup $setup -OutputDir (Join-Path $artifacts 'installer-smoke')
 }
-Compress-Archive -Path (Join-Path $publish '*') -DestinationPath (Join-Path $dist "IndirX-$version-Windows-x64-Portable.zip") -Force
-Get-ChildItem $dist -File | Where-Object { $_.Extension -in '.exe','.zip' -and $_.Name -like "IndirX-$version-*" } | ForEach-Object {
+$payload = Join-Path $artifacts 'portable-payload.zip'
+$launcher = Join-Path $artifacts 'portable-launcher'
+$icon = Join-Path $publish 'Assets/IndirX.ico'
+Compress-Archive -Path (Join-Path $publish '*') -DestinationPath $payload -Force
+dotnet publish (Join-Path $PSScriptRoot 'IndirX.Portable/IndirX.Portable.csproj') -c Release -r win-x64 --self-contained true -o $launcher "-p:PortablePayload=$payload" "-p:PortableIcon=$icon"
+if ($LASTEXITCODE -ne 0) { throw 'Portable launcher compilation failed' }
+$portable = Join-Path $dist "IndirX-$version-Windows-x64-Portable.exe"
+Copy-Item (Join-Path $launcher 'IndirX.Portable.exe') $portable -Force
+foreach ($attempt in @(1, 2)) {
+    $diagnostics = Join-Path $artifacts "smoke/portable-$attempt.json"
+    Remove-Item $diagnostics -ErrorAction SilentlyContinue
+    $process = Start-Process -FilePath $portable -ArgumentList @('--smoke-test', ('"' + $diagnostics + '"')) -PassThru
+    if (!$process.WaitForExit(120000)) { Stop-Process -Id $process.Id -Force; throw 'Portable launch timed out' }
+    if ($process.ExitCode -ne 0 -or !(Test-Path $diagnostics)) { throw 'Portable launch failed' }
+    $state = Get-Content $diagnostics -Raw | ConvertFrom-Json
+    if (!$state.ToolsPresent -or !$state.LayoutCorrect -or $state.Version -ne $version) { throw 'Portable diagnostics failed' }
+}
+Write-Host 'PASS: portable EXE starts twice with its bundled tools.'
+Get-ChildItem $dist -File | Where-Object { $_.Extension -eq '.exe' -and $_.Name -like "IndirX-$version-*" } | ForEach-Object {
     $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $($_.Name)" | Out-File (Join-Path $dist ($_.Name + '.sha256')) -Encoding ascii
 }
