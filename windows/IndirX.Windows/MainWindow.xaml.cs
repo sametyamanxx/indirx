@@ -76,8 +76,9 @@ public partial class MainWindow : Window
         return Math.Abs(link.X - preferences.X) < 2 &&
             Math.Abs(LinkCard.ActualWidth - PreferencesCard.ActualWidth) < 2 &&
             preferences.Y + 1 >= link.Y + LinkCard.ActualHeight &&
-            Math.Abs(downloads.Y - link.Y) < 2 &&
-            downloads.X + 1 >= link.X + LinkCard.ActualWidth &&
+            Math.Abs(downloads.X - link.X) < 2 &&
+            Math.Abs(DownloadsCard.ActualWidth - LinkCard.ActualWidth) < 2 &&
+            downloads.Y + 1 >= preferences.Y + PreferencesCard.ActualHeight &&
             footer.Y + 1 >= Math.Max(preferences.Y + PreferencesCard.ActualHeight, downloads.Y + DownloadsCard.ActualHeight) &&
             footer.Y + FooterPanel.ActualHeight <= MainLayout.ActualHeight + 1 &&
             DownloadButton.IsVisible &&
@@ -94,10 +95,16 @@ public partial class MainWindow : Window
         try
         {
             WindowState = WindowState.Normal;
-            foreach (var size in new[] { (760, 580), (1000, 680), (1120, 900) })
+            foreach (var size in new[] { (760, 540), (1000, 680), (1120, 900), (0, 0) })
             {
                 ResetFound(); ClearStatus();
-                Width = size.Item1; Height = size.Item2;
+                if (size == (0, 0))
+                    WindowState = WindowState.Maximized;
+                else
+                {
+                    Width = size.Item1;
+                    Height = size.Item2;
+                }
                 UpdateLayout();
                 foreach (var (collection, count) in new[] { (false, 1), (true, 1), (true, 500), (false, 1) })
                 {
@@ -136,7 +143,7 @@ public partial class MainWindow : Window
             resultsLayoutDetail = "PASS: controls and footer fit with single items and scrollable playlists";
             return true;
         }
-        finally { ResetFound(); ClearStatus(); Width = originalWidth; Height = originalHeight; WindowState = originalState; UpdateLayout(); }
+        finally { WindowState = originalState; ResetFound(); ClearStatus(); Width = originalWidth; Height = originalHeight; UpdateLayout(); }
     }
 
     private bool PlaylistWheelMatches()
@@ -175,7 +182,7 @@ public partial class MainWindow : Window
         DownloadEnabled = DownloadButton.IsEnabled,
         ContentActionFlowCorrect = ContentActionFlowMatches(),
         WindowIconPresent = Icon != null, BrandLogoPresent = BrandLogo.Source != null,
-        LayoutCorrect = LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
+        LayoutCorrect = WindowState == WindowState.Normal && Width == 760 && Height == 540 && LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
         ResultsFlowCorrect = ResultsStayInFlow(detectedPreview),
         UpdateControlsRemoved = !HasRemovedText(this),
         ResultsLayoutDetail = resultsLayoutDetail,
