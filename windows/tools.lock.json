@@ -12,10 +12,10 @@
     "source": "https://github.com/denoland/deno/tree/v2.9.7"
   },
   "ffmpeg": {
-    "version": "N-127650-geceaa54a38 GPL shared",
-    "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-10-18-13-01/ffmpeg-N-127650-geceaa54a38-win64-gpl-shared.zip",
-    "sha256": "8ebf4def186017a1cf3ac1e0065ad19c405628ec52b50f144b727e8def64928d",
-    "source": "https://github.com/FFmpeg/FFmpeg/tree/eceaa54a38",
-    "buildSources": "https://github.com/BtbN/FFmpeg-Builds/tree/autobuild-2026-10-18-13-01"
+    "version": "N-129398-gbfce5ca571 GPL shared",
+    "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-29-12-41/ffmpeg-N-129398-gbfce5ca571-win64-gpl-shared.zip",
+    "sha256": "b96a756f4fd65cf42d0cd6c28ebc0309a094d7a9bfe3686b1a4e8688491a458b",
+    "source": "https://github.com/FFmpeg/FFmpeg/tree/bfce5ca571",
+    "buildSources": "https://github.com/BtbN/FFmpeg-Builds/tree/autobuild-2026-11-29-12-41"
   }
 }
