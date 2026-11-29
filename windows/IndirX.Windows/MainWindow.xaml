@@ -20,14 +20,14 @@
         <StackPanel x:Name="ControlsPanel">
           <Border x:Name="LinkCard" Style="{StaticResource Card}" Padding="12" Margin="0,0,0,8"><StackPanel>
             <TextBlock Text="Bağlantı ekle" Style="{StaticResource Heading}" TextAlignment="Center" Margin="0,0,0,8" />
-            <TextBox x:Name="LinkBox" Height="46" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center" TextChanged="LinkBox_TextChanged" AutomationProperties.Name="Video veya çalma listesi bağlantısı" />
+            <TextBox x:Name="LinkBox" Height="42" Padding="8,4" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center" TextChanged="LinkBox_TextChanged" AutomationProperties.Name="Video veya çalma listesi bağlantısı" />
             <UniformGrid Columns="2" Margin="0,8,0,0"><Button Content="Panodan yapıştır" Click="Paste_Click" Padding="6,4" MinHeight="32" Margin="0,0,6,0" /><Button x:Name="ContentActionButton" Content="İçerikleri bul" Background="#7B9CF5" Foreground="#0E182B" Click="ContentAction_Click" IsEnabled="False" Padding="6,4" MinHeight="32" Margin="0" /></UniformGrid>
           </StackPanel></Border>
         </StackPanel>
           <Border x:Name="PreferencesCard" Style="{StaticResource Card}" Padding="12" Margin="0"><StackPanel x:Name="PreferencesPanel">
             <TextBlock Text="İndirme tercihleri" Style="{StaticResource Heading}" TextAlignment="Center" Margin="0,0,0,8" />
-            <WrapPanel HorizontalAlignment="Center"><RadioButton x:Name="VideoMode" GroupName="Mode" Content="Video" IsChecked="True" Checked="Mode_Changed" /><RadioButton x:Name="AudioMode" GroupName="Mode" Content="Ses" Checked="Mode_Changed" /></WrapPanel>
-            <ComboBox x:Name="FormatBox" DisplayMemberPath="Name" SelectionChanged="Format_Changed" AutomationProperties.Name="Dosya biçimi" />
+            <WrapPanel HorizontalAlignment="Center"><RadioButton x:Name="VideoMode" GroupName="Mode" Margin="0,4,16,6" Content="Video" IsChecked="True" Checked="Mode_Changed" /><RadioButton x:Name="AudioMode" GroupName="Mode" Margin="0,4,0,6" Content="Ses" Checked="Mode_Changed" /></WrapPanel>
+            <ComboBox x:Name="FormatBox" MinHeight="34" DisplayMemberPath="Name" SelectionChanged="Format_Changed" AutomationProperties.Name="Dosya biçimi" />
             <TextBlock TextWrapping="Wrap" Text="Seçtiğin biçimde mevcut en yüksek kaynak kalitesi. Dönüştürme kaynak kalitesini artırmaz." TextAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,8,0,6" />
             <TextBlock x:Name="FolderText" TextWrapping="Wrap" TextAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,0,6" MaxHeight="32" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
             <Button Content="Kayıt klasörünü seç" Click="ChooseFolder_Click" Padding="6,4" MinHeight="32" Margin="0" />
@@ -68,7 +68,7 @@
             </ScrollViewer>
           </Grid></Border>
     <StackPanel x:Name="FooterPanel" Grid.Row="2" Grid.ColumnSpan="2" HorizontalAlignment="Center" Margin="0,8,0,0">
-      <Button x:Name="DownloadButton" Content="İndir" Click="Download_Click" HorizontalAlignment="Center" MinWidth="180" Margin="0,0,0,4" Background="#7B9CF5" Foreground="#0E182B" IsEnabled="False" />
+      <Button x:Name="DownloadButton" Content="İndir" Padding="12,6" MinHeight="36" Click="Download_Click" HorizontalAlignment="Center" MinWidth="180" Margin="0,0,0,4" Background="#7B9CF5" Foreground="#0E182B" IsEnabled="False" />
       <TextBlock x:Name="VersionText" TextAlignment="Center" Foreground="{StaticResource Muted}" FontSize="12" />
     </StackPanel>
   </Grid>

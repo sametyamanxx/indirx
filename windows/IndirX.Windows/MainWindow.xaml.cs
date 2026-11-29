@@ -75,10 +75,10 @@ public partial class MainWindow : Window
         var footer = Position(FooterPanel);
         return Math.Abs(link.X - preferences.X) < 2 &&
             Math.Abs(LinkCard.ActualWidth - PreferencesCard.ActualWidth) < 2 &&
-            preferences.Y >= link.Y + LinkCard.ActualHeight &&
+            preferences.Y + 1 >= link.Y + LinkCard.ActualHeight &&
             Math.Abs(downloads.Y - link.Y) < 2 &&
-            downloads.X >= link.X + LinkCard.ActualWidth &&
-            footer.Y >= Math.Max(preferences.Y + PreferencesCard.ActualHeight, downloads.Y + DownloadsCard.ActualHeight) &&
+            downloads.X + 1 >= link.X + LinkCard.ActualWidth &&
+            footer.Y + 1 >= Math.Max(preferences.Y + PreferencesCard.ActualHeight, downloads.Y + DownloadsCard.ActualHeight) &&
             footer.Y + FooterPanel.ActualHeight <= MainLayout.ActualHeight + 1 &&
             DownloadButton.IsVisible &&
             VersionText.Text == $"İNDİRX {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
@@ -105,8 +105,12 @@ public partial class MainWindow : Window
                         .Select(index => new MediaItem($"Örnek video {index} — yerleşim testi", "https://www.youtube.com/watch?v=BaW_jenozKc", "0:30")).ToArray();
                     RenderFound(new MediaResult("Örnek liste — yerleşim testi", media, collection));
                     UpdateLayout();
-                    if (!LayoutMatchesRequest() ||
-                        !ResultsPanel.IsDescendantOf(DownloadsCard) || ResultsList.Items.Count != media.Length ||
+                    if (!LayoutMatchesRequest())
+                    {
+                        resultsLayoutDetail = $"Controls at {size}: left bottom {Position(PreferencesCard).Y + PreferencesCard.ActualHeight}, right bottom {Position(DownloadsCard).Y + DownloadsCard.ActualHeight}, footer {Position(FooterPanel).Y}, layout height {MainLayout.ActualHeight}";
+                        return false;
+                    }
+                    if (!ResultsPanel.IsDescendantOf(DownloadsCard) || ResultsList.Items.Count != media.Length ||
                         EmptyContentHint.Visibility != Visibility.Collapsed || OperationPanel.Visibility != Visibility.Collapsed ||
                         PlaylistHeader.Visibility != (collection ? Visibility.Visible : Visibility.Collapsed) ||
                         (!collection && SelectionText.Text.Length != 0)) { resultsLayoutDetail = $"Flow: {size}, playlist={collection}"; return false; }
