@@ -1,4 +1,4 @@
-<Window x:Class="IndirX.Windows.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource {x:Type Window}}" Title="İNDİRX" Icon="Assets/IndirX.ico" Width="900" Height="900" MinWidth="480" MinHeight="640" WindowStartupLocation="CenterScreen" Closing="Window_Closing">
+<Window x:Class="IndirX.Windows.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource {x:Type Window}}" Title="İNDİRX" Icon="Assets/IndirX.ico" Width="560" Height="760" MinWidth="480" MinHeight="640" WindowStartupLocation="CenterScreen" Closing="Window_Closing">
   <Grid x:Name="WindowLayout">
   <ScrollViewer x:Name="PageScroller" Margin="24" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <Grid x:Name="MainLayout" MaxWidth="620" HorizontalAlignment="Center">
@@ -19,8 +19,8 @@
             <TextBlock Text="İndirme tercihleri" Style="{StaticResource Heading}" TextAlignment="Center" />
             <WrapPanel HorizontalAlignment="Center"><RadioButton x:Name="VideoMode" GroupName="Mode" Content="Video" IsChecked="True" Checked="Mode_Changed" /><RadioButton x:Name="AudioMode" GroupName="Mode" Content="Ses" Checked="Mode_Changed" /></WrapPanel>
             <ComboBox x:Name="FormatBox" DisplayMemberPath="Name" SelectionChanged="Format_Changed" AutomationProperties.Name="Dosya biçimi" />
-            <TextBlock Text="Seçtiğin biçimde mevcut en yüksek kaynak kalitesi. Dönüştürme kaynak kalitesini artırmaz." TextAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,12,0,16" />
-            <TextBlock x:Name="FolderText" TextAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,0,12" />
+            <TextBlock TextWrapping="Wrap" Text="Seçtiğin biçimde mevcut en yüksek kaynak kalitesi. Dönüştürme kaynak kalitesini artırmaz." TextAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,12,0,16" />
+            <TextBlock x:Name="FolderText" TextWrapping="Wrap" TextAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,0,12" />
             <Button Content="Kayıt klasörünü seç" Click="ChooseFolder_Click" />
           </StackPanel></Border>
           <Border x:Name="DownloadsCard" Grid.Row="3" Style="{StaticResource Card}" Visibility="Collapsed"><Grid>
