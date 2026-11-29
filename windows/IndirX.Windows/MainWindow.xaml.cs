@@ -90,60 +90,45 @@ public partial class MainWindow : Window
         // Exercise the real renderer and routed wheel event, without network or
         // settings writes. Single media stays compact; playlists fill the column.
         if (items.Count != 0 || history.Count != 0 || cancellation != null) return false;
-        var originalWidth = Width; var originalHeight = Height;
-        var originalState = WindowState;
         try
         {
-            WindowState = WindowState.Normal;
-            foreach (var size in new[] { (760, 540), (1000, 680), (1120, 900), (0, 0) })
+            foreach (var (collection, count) in new[] { (false, 1), (true, 1), (true, 500), (false, 1) })
             {
-                ResetFound(); ClearStatus();
-                if (size == (0, 0))
-                    WindowState = WindowState.Maximized;
+                var media = Enumerable.Range(1, count)
+                    .Select(index => new MediaItem($"Örnek video {index} — yerleşim testi", "https://www.youtube.com/watch?v=BaW_jenozKc", "0:30")).ToArray();
+                RenderFound(new MediaResult("Örnek liste — yerleşim testi", media, collection));
+                UpdateLayout();
+                if (!LayoutMatchesRequest())
+                {
+                    resultsLayoutDetail = $"Controls: left bottom {Position(PreferencesCard).Y + PreferencesCard.ActualHeight}, right bottom {Position(DownloadsCard).Y + DownloadsCard.ActualHeight}, footer {Position(FooterPanel).Y}, layout height {MainLayout.ActualHeight}";
+                    return false;
+                }
+                if (!ResultsPanel.IsDescendantOf(DownloadsCard) || ResultsList.Items.Count != media.Length ||
+                    EmptyContentHint.Visibility != Visibility.Collapsed || OperationPanel.Visibility != Visibility.Collapsed ||
+                    PlaylistHeader.Visibility != (collection ? Visibility.Visible : Visibility.Collapsed) ||
+                    (!collection && SelectionText.Text.Length != 0)) { resultsLayoutDetail = $"Flow: playlist={collection}"; return false; }
+                if (previewFile != null)
+                    SaveThemePreview(collection ? previewFile.Replace(".detected.png", ".playlist.png") : previewFile);
+                if (collection)
+                {
+                    if (ResultsList.ActualHeight < 30 || ResultsList.ActualHeight > DownloadsViewport.ActualHeight + 2) { resultsLayoutDetail = $"List viewport"; return false; }
+                    if (items.Any(item => item.Selected)) return false;
+                    SelectAll_Click(this, new RoutedEventArgs());
+                    if (!items.All(item => item.Selected)) return false;
+                    SelectAll_Click(this, new RoutedEventArgs());
+                    if (items.Any(item => item.Selected)) return false;
+                    if (count > 1 && !PlaylistWheelMatches()) { resultsLayoutDetail = $"Wheel"; return false; }
+                }
                 else
                 {
-                    Width = size.Item1;
-                    Height = size.Item2;
-                }
-                UpdateLayout();
-                foreach (var (collection, count) in new[] { (false, 1), (true, 1), (true, 500), (false, 1) })
-                {
-                    var media = Enumerable.Range(1, count)
-                        .Select(index => new MediaItem($"Örnek video {index} — yerleşim testi", "https://www.youtube.com/watch?v=BaW_jenozKc", "0:30")).ToArray();
-                    RenderFound(new MediaResult("Örnek liste — yerleşim testi", media, collection));
-                    UpdateLayout();
-                    if (!LayoutMatchesRequest())
-                    {
-                        resultsLayoutDetail = $"Controls at {size}: left bottom {Position(PreferencesCard).Y + PreferencesCard.ActualHeight}, right bottom {Position(DownloadsCard).Y + DownloadsCard.ActualHeight}, footer {Position(FooterPanel).Y}, layout height {MainLayout.ActualHeight}";
-                        return false;
-                    }
-                    if (!ResultsPanel.IsDescendantOf(DownloadsCard) || ResultsList.Items.Count != media.Length ||
-                        EmptyContentHint.Visibility != Visibility.Collapsed || OperationPanel.Visibility != Visibility.Collapsed ||
-                        PlaylistHeader.Visibility != (collection ? Visibility.Visible : Visibility.Collapsed) ||
-                        (!collection && SelectionText.Text.Length != 0)) { resultsLayoutDetail = $"Flow: {size}, playlist={collection}"; return false; }
-                    if (previewFile != null && size == (1120, 900))
-                        SaveThemePreview(collection ? previewFile.Replace(".detected.png", ".playlist.png") : previewFile);
-                    if (collection)
-                    {
-                        if (ResultsList.ActualHeight < 30 || ResultsList.ActualHeight > DownloadsViewport.ActualHeight + 2) { resultsLayoutDetail = $"List viewport: {size}"; return false; }
-                        if (items.Any(item => item.Selected)) return false;
-                        SelectAll_Click(this, new RoutedEventArgs());
-                        if (!items.All(item => item.Selected)) return false;
-                        SelectAll_Click(this, new RoutedEventArgs());
-                        if (items.Any(item => item.Selected)) return false;
-                        if (count > 1 && !PlaylistWheelMatches()) { resultsLayoutDetail = $"Wheel: {size}"; return false; }
-                    }
-                    else
-                    {
-                        if (!items.Single().Selected || ResultsList.ItemContainerGenerator.ContainerFromIndex(0) is not ListBoxItem row ||
-                            Math.Abs(ResultsList.ActualHeight - row.ActualHeight) > 2) { resultsLayoutDetail = $"Single: {size}, list={ResultsList.ActualHeight}, row={(ResultsList.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem)?.ActualHeight}, card={DownloadsCard.ActualHeight}"; return false; }
-                    }
+                    if (!items.Single().Selected || ResultsList.ItemContainerGenerator.ContainerFromIndex(0) is not ListBoxItem row ||
+                        Math.Abs(ResultsList.ActualHeight - row.ActualHeight) > 2) { resultsLayoutDetail = $"Single: list={ResultsList.ActualHeight}, row={(ResultsList.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem)?.ActualHeight}, card={DownloadsCard.ActualHeight}"; return false; }
                 }
             }
             resultsLayoutDetail = "PASS: controls and footer fit with single items and scrollable playlists";
             return true;
         }
-        finally { WindowState = originalState; ResetFound(); ClearStatus(); Width = originalWidth; Height = originalHeight; UpdateLayout(); }
+        finally { ResetFound(); ClearStatus(); UpdateLayout(); }
     }
 
     private bool PlaylistWheelMatches()
@@ -182,7 +167,8 @@ public partial class MainWindow : Window
         DownloadEnabled = DownloadButton.IsEnabled,
         ContentActionFlowCorrect = ContentActionFlowMatches(),
         WindowIconPresent = Icon != null, BrandLogoPresent = BrandLogo.Source != null,
-        LayoutCorrect = WindowState == WindowState.Normal && Width == 760 && Height == 540 && LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
+        LayoutCorrect = WindowState == WindowState.Normal && ResizeMode == ResizeMode.CanMinimize &&
+            Width == 760 && Height == 540 && CloseWindowButton.IsVisible && MinimizeWindowButton.IsVisible && LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
         ResultsFlowCorrect = ResultsStayInFlow(detectedPreview),
         UpdateControlsRemoved = !HasRemovedText(this),
         ResultsLayoutDetail = resultsLayoutDetail,
@@ -195,6 +181,10 @@ public partial class MainWindow : Window
         AndroidLogoHash = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "Branding.sha256")).Trim(),
         Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)
     };
+
+    private void MinimizeWindow_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
 
     private void Paste_Click(object sender, RoutedEventArgs e)
     {

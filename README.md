@@ -6,4 +6,4 @@ ANDROİD
 Android 8.0 ve üzeri içindir.
 
 WİNDOWS
-https://github.com/sametyamanxx/indirx/releases/tag/windows-v0.2.23
+https://github.com/sametyamanxx/indirx/releases/tag/windows-v0.2.24
