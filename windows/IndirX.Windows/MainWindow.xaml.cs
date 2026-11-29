@@ -43,7 +43,6 @@ public partial class MainWindow : Window
         settings = store.Load();
         InitializeComponent();
         ResultsList.ItemsSource = items;
-        PageScroller.SizeChanged += (_, _) => UpdateResultsLayout();
         PlatformLabel.Text = PlatformPolicy.DisplayName;
         VersionText.Text = $"İNDİRX {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
         AudioMode.IsChecked = settings.AudioMode;
@@ -70,40 +69,19 @@ public partial class MainWindow : Window
 
     private bool LayoutMatchesRequest()
     {
-        var logo = Position(BrandLogo); var title = Position(BrandTitle);
-        var link = Position(LinkCard); var preferences = Position(PreferencesCard);
+        var link = Position(LinkCard);
+        var preferences = Position(PreferencesCard);
         var downloads = Position(DownloadsCard);
-        return Math.Abs(logo.X + BrandLogo.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
-            Math.Abs(title.X + BrandTitle.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
-            logo.Y + BrandLogo.ActualHeight <= title.Y && title.Y + BrandTitle.ActualHeight < link.Y &&
-            Math.Abs(link.X - preferences.X) < 2 && Math.Abs(LinkCard.ActualWidth - PreferencesCard.ActualWidth) < 2 &&
-            Math.Abs(MainLayout.TranslatePoint(new Point(MainLayout.ActualWidth / 2, 0), PageScroller).X - PageScroller.ViewportWidth / 2) < 2 &&
-            (DownloadsCard.Visibility != Visibility.Visible || (Math.Abs(downloads.X - link.X) < 2 &&
-                Math.Abs(DownloadsCard.ActualWidth - LinkCard.ActualWidth) < 2 && downloads.Y >= preferences.Y + PreferencesCard.ActualHeight)) &&
-            Math.Abs(preferences.Y - link.Y - LinkCard.ActualHeight - LinkCard.Margin.Bottom) < 2 &&
-            DownloadButton.Visibility == Visibility.Visible &&
-            VersionText.TranslatePoint(new Point(), FooterPanel).Y >= DownloadButton.TranslatePoint(new Point(), FooterPanel).Y + DownloadButton.ActualHeight &&
-            Math.Abs(DownloadButton.TranslatePoint(new Point(DownloadButton.ActualWidth / 2, 0), MainLayout).X - MainLayout.ActualWidth / 2) < 2 &&
-            FooterPanel.Parent == MainLayout && FooterPanel.IsDescendantOf(PageScroller) &&
-            Position(FooterPanel).Y >= (DownloadsCard.Visibility == Visibility.Visible
-                ? downloads.Y + DownloadsCard.ActualHeight : preferences.Y + PreferencesCard.ActualHeight) &&
+        var footer = Position(FooterPanel);
+        return Math.Abs(link.X - preferences.X) < 2 &&
+            Math.Abs(LinkCard.ActualWidth - PreferencesCard.ActualWidth) < 2 &&
+            preferences.Y >= link.Y + LinkCard.ActualHeight &&
+            Math.Abs(downloads.Y - link.Y) < 2 &&
+            downloads.X >= link.X + LinkCard.ActualWidth &&
+            footer.Y >= Math.Max(preferences.Y + PreferencesCard.ActualHeight, downloads.Y + DownloadsCard.ActualHeight) &&
+            footer.Y + FooterPanel.ActualHeight <= MainLayout.ActualHeight + 1 &&
+            DownloadButton.IsVisible &&
             VersionText.Text == $"İNDİRX {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
-    }
-
-    private bool CenteredCardsResize()
-    {
-        var originalPreferences = PreferencesCard.MinHeight;
-        var originalLink = LinkCard.MinHeight;
-        try
-        {
-            PreferencesCard.MinHeight = PreferencesCard.ActualHeight + 120;
-            UpdateLayout();
-            if (!LayoutMatchesRequest()) return false;
-            LinkCard.MinHeight = PreferencesCard.ActualHeight + 120;
-            UpdateLayout();
-            return LayoutMatchesRequest();
-        }
-        finally { PreferencesCard.MinHeight = originalPreferences; LinkCard.MinHeight = originalLink; UpdateLayout(); }
     }
 
     private bool ResultsStayInFlow(string? previewFile)
@@ -112,9 +90,11 @@ public partial class MainWindow : Window
         // settings writes. Single media stays compact; playlists fill the column.
         if (items.Count != 0 || history.Count != 0 || cancellation != null) return false;
         var originalWidth = Width; var originalHeight = Height;
+        var originalState = WindowState;
         try
         {
-            foreach (var size in new[] { (900, 900), (480, 640), (1120, 900), (1120, 800), (1440, 1000) })
+            WindowState = WindowState.Normal;
+            foreach (var size in new[] { (760, 580), (1000, 680), (1120, 900) })
             {
                 ResetFound(); ClearStatus();
                 Width = size.Item1; Height = size.Item2;
@@ -125,9 +105,6 @@ public partial class MainWindow : Window
                         .Select(index => new MediaItem($"Örnek video {index} — yerleşim testi", "https://www.youtube.com/watch?v=BaW_jenozKc", "0:30")).ToArray();
                     RenderFound(new MediaResult("Örnek liste — yerleşim testi", media, collection));
                     UpdateLayout();
-                    var expectedOffset = Math.Min(Math.Max(0, Position(DownloadsCard).Y - 8), PageScroller.ScrollableHeight);
-                    if (Math.Abs(PageScroller.VerticalOffset - expectedOffset) > 2) { resultsLayoutDetail = $"Found-content scroll: {size}"; return false; }
-                    if (!FooterMovesWithPage()) { resultsLayoutDetail = $"Footer must scroll: {size}"; return false; }
                     if (!LayoutMatchesRequest() ||
                         !ResultsPanel.IsDescendantOf(DownloadsCard) || ResultsList.Items.Count != media.Length ||
                         EmptyContentHint.Visibility != Visibility.Collapsed || OperationPanel.Visibility != Visibility.Collapsed ||
@@ -137,7 +114,7 @@ public partial class MainWindow : Window
                         SaveThemePreview(collection ? previewFile.Replace(".detected.png", ".playlist.png") : previewFile);
                     if (collection)
                     {
-                        if (ResultsList.ActualHeight < 30 || ResultsList.ActualHeight > ResultsList.MaxHeight + 2) { resultsLayoutDetail = $"List viewport: {size}"; return false; }
+                        if (ResultsList.ActualHeight < 30 || ResultsList.ActualHeight > DownloadsViewport.ActualHeight + 2) { resultsLayoutDetail = $"List viewport: {size}"; return false; }
                         if (items.Any(item => item.Selected)) return false;
                         SelectAll_Click(this, new RoutedEventArgs());
                         if (!items.All(item => item.Selected)) return false;
@@ -152,44 +129,30 @@ public partial class MainWindow : Window
                     }
                 }
             }
-            resultsLayoutDetail = "PASS: centered column, compact single, scrollable playlists, routed wheel at five window sizes";
+            resultsLayoutDetail = "PASS: controls and footer fit with single items and scrollable playlists";
             return true;
         }
-        finally { ResetFound(); ClearStatus(); Width = originalWidth; Height = originalHeight; UpdateLayout(); }
+        finally { ResetFound(); ClearStatus(); Width = originalWidth; Height = originalHeight; WindowState = originalState; UpdateLayout(); }
     }
 
     private bool PlaylistWheelMatches()
     {
         if (ResultsList.Template.FindName("PART_ScrollViewer", ResultsList) is not ScrollViewer scroller || scroller.ScrollableHeight <= 0) return false;
         scroller.ScrollToTop(); UpdateLayout();
-        var pageOffset = PageScroller.VerticalOffset;
+        var footerPosition = Position(FooterPanel);
         var wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120) { RoutedEvent = Mouse.PreviewMouseWheelEvent };
         ResultsList.RaiseEvent(wheel); UpdateLayout();
-        if (!wheel.Handled || scroller.VerticalOffset <= 0 || Math.Abs(PageScroller.VerticalOffset - pageOffset) > 1) return false;
+        if (!wheel.Handled || scroller.VerticalOffset <= 0 || Position(FooterPanel) != footerPosition) return false;
         scroller.ScrollToEnd(); UpdateLayout();
         wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, -120) { RoutedEvent = Mouse.PreviewMouseWheelEvent };
         ResultsList.RaiseEvent(wheel); UpdateLayout();
-        if (!wheel.Handled || Math.Abs(PageScroller.VerticalOffset - pageOffset) > 1) return false;
+        if (!wheel.Handled || Position(FooterPanel) != footerPosition) return false;
         wheel = new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120) { RoutedEvent = Mouse.PreviewMouseWheelEvent };
         var bottom = scroller.VerticalOffset;
         ResultsList.RaiseEvent(wheel); UpdateLayout();
-        var correct = wheel.Handled && scroller.VerticalOffset < bottom && Math.Abs(PageScroller.VerticalOffset - pageOffset) <= 1;
+        var correct = wheel.Handled && scroller.VerticalOffset < bottom && Position(FooterPanel) == footerPosition;
         scroller.ScrollToTop(); UpdateLayout();
         return correct;
-    }
-
-    private bool FooterMovesWithPage()
-    {
-        var offset = PageScroller.VerticalOffset;
-        try
-        {
-            PageScroller.ScrollToTop(); UpdateLayout();
-            var top = FooterPanel.TranslatePoint(new Point(), PageScroller).Y;
-            PageScroller.ScrollToBottom(); UpdateLayout();
-            var bottom = FooterPanel.TranslatePoint(new Point(), PageScroller).Y;
-            return Math.Abs(top - bottom - PageScroller.ScrollableHeight) < 2;
-        }
-        finally { PageScroller.ScrollToVerticalOffset(offset); UpdateLayout(); }
     }
 
     private static bool HasFolderOpenButton(DependencyObject parent)
@@ -209,7 +172,7 @@ public partial class MainWindow : Window
         ContentActionFlowCorrect = ContentActionFlowMatches(),
         WindowIconPresent = Icon != null, BrandLogoPresent = BrandLogo.Source != null,
         LayoutCorrect = LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
-        CenteredCards = CenteredCardsResize(), ResultsFlowCorrect = ResultsStayInFlow(detectedPreview),
+        ResultsFlowCorrect = ResultsStayInFlow(detectedPreview),
         UpdateControlsRemoved = !HasRemovedText(this),
         ResultsLayoutDetail = resultsLayoutDetail,
         ResultsInDownloads = ResultsPanel.IsDescendantOf(DownloadsCard),
@@ -287,7 +250,6 @@ public partial class MainWindow : Window
         ResultsPanel.Visibility = PlaylistHeader.Visibility = Visibility.Collapsed;
         EmptyContentHint.Visibility = Visibility.Visible;
         CollectionTitle.Text = "";
-        UpdateResultsLayout();
         UpdateSelection();
     }
 
@@ -306,27 +268,9 @@ public partial class MainWindow : Window
         ResultsPanel.Visibility = Visibility.Visible;
         PlaylistHeader.Visibility = playlist ? Visibility.Visible : Visibility.Collapsed;
         EmptyContentHint.Visibility = Visibility.Collapsed;
-        UpdateResultsLayout();
         UpdateSelection();
         ClearStatus();
-        ScrollToFound();
-    }
-
-    private void ScrollToFound()
-    {
-        if (items.Count == 0) return;
-        if (LinkBox.IsKeyboardFocusWithin) Keyboard.ClearFocus();
-        UpdateLayout();
-        PageScroller.ScrollToVerticalOffset(Math.Max(0, Position(DownloadsCard).Y - 8));
-        PageScroller.UpdateLayout();
-    }
-
-    private void UpdateResultsLayout()
-    {
-        DownloadsCard.Visibility = items.Count > 0 || OperationPanel.Visibility == Visibility.Visible || HistoryPanel.Visibility == Visibility.Visible
-            ? Visibility.Visible : Visibility.Collapsed;
-        ResultsList.MaxHeight = playlist ? Math.Max(180, PageScroller.ViewportHeight * .45) : double.PositiveInfinity;
-        DownloadsContentRow.Height = MediaRow.Height = GridLength.Auto;
+        if (items.Count > 0) ResultsList.ScrollIntoView(items[0]);
     }
 
     private static bool HasRemovedText(DependencyObject parent)
@@ -343,8 +287,7 @@ public partial class MainWindow : Window
     private void ResultsList_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
         if (ResultsList.Template.FindName("PART_ScrollViewer", ResultsList) is not ScrollViewer scroller) return;
-        // Keep the wheel inside the results, including at the first/last item,
-        // rather than letting the page scroll away from the playlist.
+        // Keep wheel input inside the results at both ends of the playlist.
         e.Handled = true;
         var lines = SystemParameters.WheelScrollLines;
         var distance = lines < 0 ? scroller.ViewportHeight : lines * 16;
@@ -499,7 +442,6 @@ public partial class MainWindow : Window
     private void SetStatus(string status, string? detail, double progress = -1)
     {
         OperationPanel.Visibility = Visibility.Visible;
-        UpdateResultsLayout();
         StatusText.Text = status; DetailText.Text = detail ?? "";
         DownloadProgress.IsIndeterminate = progress < 0;
         if (progress >= 0) DownloadProgress.Value = progress;
@@ -511,7 +453,6 @@ public partial class MainWindow : Window
         StatusText.Text = DetailText.Text = "";
         DownloadProgress.IsIndeterminate = false;
         DownloadProgress.Value = 0;
-        UpdateResultsLayout();
     }
 
     private static string Explain(Exception error)
