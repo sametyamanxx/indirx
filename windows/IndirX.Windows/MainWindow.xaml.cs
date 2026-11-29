@@ -73,7 +73,14 @@ public partial class MainWindow : Window
         var preferences = Position(PreferencesCard);
         var downloads = Position(DownloadsCard);
         var footer = Position(FooterPanel);
-        return Math.Abs(link.X - preferences.X) < 2 &&
+        var format = Position(FormatBox);
+        var folder = Position(FolderText);
+        var chooseFolder = Position(ChooseFolderButton);
+        return Math.Abs(format.X + FormatBox.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
+            Math.Abs(chooseFolder.X + ChooseFolderButton.ActualWidth / 2 - MainLayout.ActualWidth / 2) < 2 &&
+            folder.Y + 1 >= format.Y + FormatBox.ActualHeight &&
+            chooseFolder.Y + 1 >= folder.Y + FolderText.ActualHeight &&
+            Math.Abs(link.X - preferences.X) < 2 &&
             Math.Abs(LinkCard.ActualWidth - PreferencesCard.ActualWidth) < 2 &&
             preferences.Y + 1 >= link.Y + LinkCard.ActualHeight &&
             Math.Abs(downloads.X - link.X) < 2 &&
@@ -168,7 +175,7 @@ public partial class MainWindow : Window
         ContentActionFlowCorrect = ContentActionFlowMatches(),
         WindowIconPresent = Icon != null, BrandLogoPresent = BrandLogo.Source != null,
         LayoutCorrect = WindowState == WindowState.Normal && ResizeMode == ResizeMode.CanMinimize &&
-            Width == 760 && Height == 540 && CloseWindowButton.IsVisible && MinimizeWindowButton.IsVisible && LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
+            Width == 760 && Height == 610 && CaptionPanel.Children.Count == 2 && CloseWindowButton.IsVisible && MinimizeWindowButton.IsVisible && LayoutMatchesRequest(), FolderOpenRemoved = !HasFolderOpenButton(this),
         ResultsFlowCorrect = ResultsStayInFlow(detectedPreview),
         UpdateControlsRemoved = !HasRemovedText(this),
         ResultsLayoutDetail = resultsLayoutDetail,
